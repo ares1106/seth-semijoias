@@ -91,7 +91,10 @@ header.top nav a:hover{color:var(--ink)}
 .card .body{padding-top:14px;display:flex;flex-direction:column;gap:2px;flex:1;text-align:center}
 .card h3{font-size:22px}
 .card .mat{color:var(--muted);font-size:14px}
-.card .price{font-size:16px;font-weight:400;margin-top:auto;padding-top:6px;white-space:nowrap;letter-spacing:.04em}
+.card .price{font-size:16px;font-weight:400;margin-top:auto;padding-top:6px;letter-spacing:.04em;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 6px}
+.card .price>*{white-space:nowrap}
+.card .price s{color:var(--muted);font-size:14px}
+.card .price .off{font-style:normal;font-size:12px;background:var(--graphite);color:var(--ivory);padding:1px 6px;letter-spacing:.04em}
 .card button{margin-top:12px;min-height:46px;background:transparent;border:1px solid var(--line);color:var(--ink);font-size:12px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:all .2s}
 .card button:hover{background:var(--graphite);border-color:var(--graphite);color:var(--ivory)}
 .card button.ok{background:var(--taupe-d);border-color:var(--taupe-d);color:#fff}
@@ -332,8 +335,10 @@ function iconeDe(cat,nome){
   if(/kit|caixa|presente/.test(c))return"kit"; if(/conjunto/.test(c))return"conjunto";
   return"pontoluz";
 }
-const daLinha = r => ({id:r.id,cat:r.categoria||"Outros",nome:r.nome,mat:r.descricao||"",preco:Number(r.preco)||0,
-  foto:fotoPublica(r.foto),icone:iconeDe(r.categoria,r.nome),tag:r.status==="esgotado"?"Esgotado":(r.destaque||""),esgotado:r.status==="esgotado"});
+function precos(r){ const p=Number(r.preco)||0, q=Number(r.preco_promo);
+  return (q>0 && q<p) ? {preco:q, de:p, off:Math.round((1-q/p)*100)} : {preco:p}; }
+const daLinha = r => ({id:r.id,cat:r.categoria||"Outros",nome:r.nome,mat:r.descricao||"",...precos(r),
+  foto:fotoPublica(r.foto),icone:iconeDe(r.categoria,r.nome),tag:r.status==="esgotado"?"Esgotado":(r.destaque||(Number(r.preco_promo)>0&&Number(r.preco_promo)<Number(r.preco)?"Promoção":"")),esgotado:r.status==="esgotado"});
 
 let cats = [];
 function renderChips(){
@@ -351,7 +356,7 @@ function renderGrid(){
       <div class="body">
         <h3>${esc(p.nome)}</h3>
         <span class="mat">${esc(p.mat)}</span>
-        <div class="price">${brl(p.preco)}</div>
+        <div class="price">${p.de?`<s>${brl(p.de)}</s>`:""}<span>${brl(p.preco)}</span>${p.off?`<em class="off">-${p.off}%</em>`:""}</div>
         ${p.esgotado?`<button type="button" disabled>Esgotado</button>`:`<button type="button" data-add="${esc(p.id)}">Adicionar à sacola</button>`}
       </div>
     </article>`).join("");
